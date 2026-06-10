@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Our Magical World</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Outfit:wght@300;400;600&family=Playfair+Display:wght@400;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ============================================================
+       RESET & BASE
+    ============================================================ */
+    *, *::before, *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --gold-start:  #ffd700;
+      --gold-end:    #ff8fa3;
+      --glass-bg:    rgba(255, 255, 255, 0.07);
+      --glass-border:rgba(255, 255, 255, 0.18);
+      --glow-gold:   rgba(255, 215, 0, 0.55);
+      --glow-pink:   rgba(236, 56, 188, 0.45);
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100%;
+      overflow-x: hidden;
+    }
+
+    body {
+      font-family: 'Outfit', sans-serif;
+      background: #03001e;
+      color: #fff;
+      position: relative;
+    }
+
+    /* ============================================================
+       CANVAS STARFIELD (z-index 0)
+    ============================================================ */
+    #starfield {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* ============================================================
+       NEBULA BLOB (z-index 1)
+    ============================================================ */
+    .nebula {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      translate: -50% -50%;
+      width: min(900px, 130vw);
+      height: min(900px, 130vw);
+      border-radius: 50%;
+      background: radial-gradient(
+        ellipse at center,
+        rgba(115, 3, 192, 0.55) 0%,
+        rgba(236, 56, 188, 0.28) 40%,
+        rgba(3, 0, 30, 0) 70%
+      );
+      filter: blur(60px);
+      animation: nebulaPulse 8s ease-in-out infinite alternate;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    @keyframes nebulaPulse {
+      0%   { transform: translate(-50%, -50%) scale(1);    opacity: 0.7; }
+      50%  { transform: translate(-50%, -50%) scale(1.12); opacity: 1;   }
+      100% { transform: translate(-50%, -50%) scale(0.95); opacity: 0.65;}
+    }
+
+    /* Second, softer nebula layer for depth */
+    .nebula-2 {
+      position: fixed;
+      top: 30%;
+      left: 60%;
+      width: min(600px, 90vw);
+      height: min(600px, 90vw);
+      border-radius: 50%;
+      background: radial-gradient(
+        ellipse at center,
+        rgba(3, 0, 30, 0) 0%,
+        rgba(3, 168, 255, 0.08) 50%,
+        rgba(3, 0, 30, 0) 75%
+      );
+      filter: blur(80px);
+      animation: nebulaPulse2 12s ease-in-out infinite alternate;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    @keyframes nebulaPulse2 {
+      0%   { transform: scale(1) translate(0,0);   opacity: 0.5; }
+      100% { transform: scale(1.2) translate(-5%, 5%); opacity: 0.9; }
+    }
+
+    /* ============================================================
+       FLOATING STARDUST PARTICLES (z-index 2)
+    ============================================================ */
+    .particles-container {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .particle {
+      position: absolute;
+      border-radius: 50%;
+      background: radial-gradient(circle, #ffd700, #ff8fa3);
+      box-shadow: 0 0 6px 2px rgba(255,215,0,0.6);
+      animation: floatUp linear infinite;
+      opacity: 0;
+    }
+
+    @keyframes floatUp {
+      0%   { transform: translateY(0)   translateX(0)   rotate(0deg);   opacity: 0;   }
+      10%  { opacity: 1; }
+      25%  { opacity: 0.35; }
+      40%  { opacity: 0.9; }
+      55%  { opacity: 0.25; }
+      70%  { opacity: 1; }
+      85%  { opacity: 0.4; }
+      100% { transform: translateY(-110vh) translateX(var(--drift)) rotate(360deg); opacity: 0; }
+    }
+
+    /* ============================================================
+       PAGE WRAPPER (z-index 3)
+    ============================================================ */
+    .page-wrapper {
+      position: relative;
+      z-index: 3;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 60px 20px 80px;
+      gap: 16px;
+    }
+
+    /* ============================================================
+       HEADER SECTION
+    ============================================================ */
+    .header {
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    /* Decorative top line */
+    .header::before {
+      content: '✦  ✧  ✦';
+      display: block;
+      color: rgba(255, 215, 0, 0.5);
+      font-size: 14px;
+      letter-spacing: 8px;
+      margin-bottom: 18px;
+      animation: shimmer 3s ease-in-out infinite;
+    }
+
+    @keyframes shimmer {
+      0%, 100% { opacity: 0.4; }
+      50%       { opacity: 1;   }
+    }
+
+    .page-title {
+      font-family: 'Great Vibes', cursive;
+      font-size: clamp(52px, 10vw, 82px);
+      background: linear-gradient(135deg, var(--gold-start) 0%, var(--gold-end) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      animation: titleGlow 4s ease-in-out infinite alternate;
+      line-height: 1.1;
+      filter: drop-shadow(0 0 22px rgba(255, 215, 0, 0.45));
+    }
+
+    @keyframes titleGlow {
+      0%   { filter: drop-shadow(0 0 14px rgba(255,215,0,0.35)) drop-shadow(0 0 40px rgba(255,143,163,0.2)); }
+      100% { filter: drop-shadow(0 0 32px rgba(255,215,0,0.75)) drop-shadow(0 0 70px rgba(255,143,163,0.45)); }
+    }
+
+    .page-subtitle {
+      font-family: 'Outfit', sans-serif;
+      font-size: 18px;
+      font-weight: 300;
+      color: rgba(255, 255, 255, 0.72);
+      letter-spacing: 3px;
+      margin-top: 14px;
+      animation: fadeInDown 1.2s ease both;
+    }
+
+    /* Animated underline under subtitle */
+    .subtitle-line {
+      width: 120px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(255,215,0,0.6), transparent);
+      margin: 14px auto 0;
+      animation: lineExpand 3s ease-in-out infinite alternate;
+    }
+
+    @keyframes lineExpand {
+      0%   { width: 80px;  opacity: 0.4; }
+      100% { width: 200px; opacity: 1;   }
+    }
+
+    @keyframes fadeInDown {
+      from { opacity: 0; transform: translateY(-20px); }
+      to   { opacity: 1; transform: translateY(0);     }
+    }
+
+    /* ============================================================
+       PORTAL CARDS CONTAINER
+    ============================================================ */
+    .cards-container {
+      display: flex;
+      flex-direction: row;
+      gap: 40px;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: stretch;
+      margin-top: 30px;
+    }
+
+    /* ============================================================
+       GLASS PORTAL CARD
+    ============================================================ */
+    .portal-card {
+      position: relative;
+      width: 320px;
+      padding: 44px 36px 36px;
+      border-radius: 28px;
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      box-shadow:
+        0 8px 40px rgba(0,0,0,0.55),
+        0 0 0 1px rgba(255,255,255,0.06) inset,
+        0 1px 0 rgba(255,255,255,0.15) inset;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 18px;
+      cursor: pointer;
+      text-decoration: none;
+      color: inherit;
+      transition:
+        transform 0.38s cubic-bezier(0.34,1.56,0.64,1),
+        box-shadow 0.38s ease;
+      animation: cardEntrance 0.9s ease both;
+      overflow: hidden;
+    }
+
+    /* Animated gradient border via pseudo-element */
+    .portal-card::before {
+      content: '';
+      position: absolute;
+      inset: -2px;
+      border-radius: 30px;
+      background: linear-gradient(
+        var(--border-angle, 0deg),
+        #ffd700, #ec38bc, #7303c0, #ffd700
+      );
+      z-index: -1;
+      opacity: 0;
+      transition: opacity 0.4s ease;
+      animation: borderSpin 4s linear infinite;
+    }
+
+    @keyframes borderSpin {
+      to { --border-angle: 360deg; }
+    }
+
+    /* Register the custom property for animation (Chrome 85+) */
+    @property --border-angle {
+      syntax: '<angle>';
+      initial-value: 0deg;
+      inherits: false;
+    }
+
+    .portal-card::after {
+      content: '';
+      position: absolute;
+      inset: -2px;
+      border-radius: 30px;
+      background: linear-gradient(
+        var(--border-angle, 0deg),
+        rgba(255,215,0,0.9),
+        rgba(236,56,188,0.9),
+        rgba(115,3,192,0.9),
+        rgba(255,215,0,0.9)
+      );
+      z-index: -1;
+      opacity: 0;
+      transition: opacity 0.4s ease;
+      animation: borderSpin 3s linear infinite;
+    }
+
+    /* Constant subtle pulse on cards */
+    .portal-card .card-inner {
+      position: absolute;
+      inset: 0;
+      border-radius: 28px;
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* Subtle ambient glow pulse outline */
+    .portal-card .glow-pulse {
+      position: absolute;
+      inset: -1px;
+      border-radius: 29px;
+      border: 1.5px solid rgba(255,215,0,0.0);
+      animation: cardGlowPulse 3.5s ease-in-out infinite;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    @keyframes cardGlowPulse {
+      0%, 100% { border-color: rgba(255,215,0,0.08); box-shadow: 0 0 0 rgba(255,215,0,0); }
+      50%       { border-color: rgba(255,215,0,0.35); box-shadow: 0 0 22px rgba(255,215,0,0.18); }
+    }
+
+    .portal-card:first-child .glow-pulse {
+      animation-delay: 0s;
+    }
+    .portal-card:last-child .glow-pulse {
+      animation-delay: 1.75s;
+    }
+
+    /* Hover state */
+    .portal-card:hover {
+      transform: translateY(-14px) scale(1.025);
+      box-shadow:
+        0 28px 70px rgba(0,0,0,0.7),
+        0 0 60px rgba(255,215,0,0.25),
+        0 0 0 1px rgba(255,255,255,0.08) inset;
+    }
+
+    .portal-card:hover::after {
+      opacity: 1;
+    }
+
+    /* Entrance animation with stagger */
+    .portal-card:nth-child(1) { animation-delay: 0.2s; }
+    .portal-card:nth-child(2) { animation-delay: 0.5s; }
+
+    @keyframes cardEntrance {
+      from { opacity: 0; transform: translateY(50px) scale(0.92); }
+      to   { opacity: 1; transform: translateY(0) scale(1);        }
+    }
+
+    /* ============================================================
+       CARD CONTENT (all children need z-index > 0 to be above ::after)
+    ============================================================ */
+    .card-icon-wrap {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 110px;
+      height: 110px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.1);
+      box-shadow: 0 0 30px rgba(255,215,0,0.12);
+      flex-shrink: 0;
+      transition: transform 0.4s ease, box-shadow 0.4s ease;
+    }
+
+    .card-icon-wrap svg {
+      width: 64px;
+      height: 64px;
+      filter: drop-shadow(0 0 12px rgba(255,215,0,0.5));
+      transition: transform 0.4s cubic-bezier(0.34,1.56,0.64,1), filter 0.4s ease;
+    }
+
+    /* Hover icon effects */
+    .portal-card:hover .card-icon-wrap {
+      box-shadow: 0 0 50px rgba(255,215,0,0.35);
+    }
+
+    /* Heart pulse on card 1 hover */
+    .card-heart:hover svg {
+      transform: scale(1.18);
+      filter: drop-shadow(0 0 22px rgba(255,100,180,0.85));
+      animation: heartbeat 0.6s ease-in-out infinite alternate;
+    }
+
+    @keyframes heartbeat {
+      0%   { transform: scale(1.15); }
+      100% { transform: scale(1.28); }
+    }
+
+    /* Moon rock on card 2 hover */
+    .card-moon:hover svg {
+      animation: moonRock 1.2s ease-in-out infinite alternate;
+      filter: drop-shadow(0 0 22px rgba(255,215,0,0.85));
+    }
+
+    @keyframes moonRock {
+      0%   { transform: rotate(-12deg); }
+      100% { transform: rotate(12deg);  }
+    }
+
+    .card-title {
+      position: relative;
+      z-index: 1;
+      font-family: 'Great Vibes', cursive;
+      font-size: 42px;
+      background: linear-gradient(135deg, #ffd700, #ff8fa3);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1.15;
+      filter: drop-shadow(0 0 8px rgba(255,215,0,0.3));
+    }
+
+    .card-desc {
+      position: relative;
+      z-index: 1;
+      font-family: 'Outfit', sans-serif;
+      font-size: 14px;
+      font-weight: 300;
+      color: rgba(255, 255, 255, 0.72);
+      line-height: 1.65;
+      letter-spacing: 0.3px;
+    }
+
+    /* Spacer pushes badge to bottom */
+    .card-spacer {
+      flex: 1;
+    }
+
+    /* ============================================================
+       BADGE
+    ============================================================ */
+    .card-badge {
+      position: relative;
+      z-index: 1;
+      display: inline-block;
+      padding: 8px 22px;
+      border-radius: 50px;
+      font-family: 'Outfit', sans-serif;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      background: linear-gradient(135deg, rgba(255,215,0,0.15), rgba(236,56,188,0.15));
+      border: 1px solid rgba(255, 215, 0, 0.35);
+      color: rgba(255, 215, 0, 0.9);
+      box-shadow: 0 0 16px rgba(255,215,0,0.12);
+      transition: background 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+    }
+
+    .portal-card:hover .card-badge {
+      background: linear-gradient(135deg, rgba(255,215,0,0.28), rgba(236,56,188,0.28));
+      border-color: rgba(255,215,0,0.7);
+      box-shadow: 0 0 28px rgba(255,215,0,0.4);
+    }
+
+    /* ============================================================
+       FOOTER DECORATION
+    ============================================================ */
+    .footer-decoration {
+      margin-top: 48px;
+      text-align: center;
+      color: rgba(255,255,255,0.25);
+      font-size: 12px;
+      font-weight: 300;
+      letter-spacing: 2px;
+      animation: fadeInDown 2s ease both;
+    }
+
+    .footer-decoration span {
+      background: linear-gradient(90deg, #ffd700, #ff8fa3);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    /* ============================================================
+       RESPONSIVE — STACK ON MOBILE
+    ============================================================ */
+    @media (max-width: 767px) {
+      .cards-container {
+        flex-direction: column;
+        align-items: center;
+        gap: 28px;
+      }
+
+      .portal-card {
+        width: min(320px, 90vw);
+      }
+    }
+
+    /* ============================================================
+       RIPPLE CLICK EFFECT
+    ============================================================ */
+    .ripple {
+      position: absolute;
+      border-radius: 50%;
+      transform: scale(0);
+      animation: rippleAnim 0.7s linear;
+      background: rgba(255,215,0,0.25);
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    @keyframes rippleAnim {
+      to { transform: scale(4); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ============================================================
+       CANVAS STARFIELD
+  ============================================================ -->
+  <canvas id="starfield"></canvas>
+
+  <!-- ============================================================
+       NEBULA BLOBS
+  ============================================================ -->
+  <div class="nebula" aria-hidden="true"></div>
+  <div class="nebula-2" aria-hidden="true"></div>
+
+  <!-- ============================================================
+       FLOATING STARDUST PARTICLES
+  ============================================================ -->
+  <div class="particles-container" id="particles" aria-hidden="true"></div>
+
+  <!-- ============================================================
+       MAIN PAGE CONTENT
+  ============================================================ -->
+  <main class="page-wrapper">
+
+    <!-- Header -->
+    <header class="header">
+      <h1 class="page-title">Our Magical World</h1>
+      <p class="page-subtitle">Choose your journey&hellip;</p>
+      <div class="subtitle-line" aria-hidden="true"></div>
+    </header>
+
+    <!-- Portal Cards -->
+    <div class="cards-container">
+
+      <!-- CARD 1 — Eternal Spark -->
+      <a href="home.html" class="portal-card card-heart" aria-label="Enter Eternal Spark — love story portal">
+        <div class="glow-pulse" aria-hidden="true"></div>
+
+        <!-- Icon -->
+        <div class="card-icon-wrap">
+          <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <defs>
+              <linearGradient id="heartGrad" x1="0" y1="0" x2="100%" y2="100%">
+                <stop offset="0%"   stop-color="#ff6eb4"/>
+                <stop offset="50%"  stop-color="#ec38bc"/>
+                <stop offset="100%" stop-color="#7303c0"/>
+              </linearGradient>
+              <filter id="heartGlow" x="-30%" y="-30%" width="160%" height="160%">
+                <feGaussianBlur stdDeviation="4" result="blur"/>
+                <feMerge>
+                  <feMergeNode in="blur"/>
+                  <feMergeNode in="SourceGraphic"/>
+                </feMerge>
+              </filter>
+            </defs>
+            <path
+              filter="url(#heartGlow)"
+              fill="url(#heartGrad)"
+              d="M50 82
+                 C50 82 10 56 10 30
+                 C10 18 19 10 30 10
+                 C38 10 45 15 50 22
+                 C55 15 62 10 70 10
+                 C81 10 90 18 90 30
+                 C90 56 50 82 50 82Z"
+            />
+            <!-- Shine highlight -->
+            <ellipse cx="37" cy="28" rx="9" ry="6" fill="rgba(255,255,255,0.22)" transform="rotate(-20 37 28)"/>
+          </svg>
+        </div>
+
+        <h2 class="card-title">Eternal Spark</h2>
+        <p class="card-desc">A secret love story unlocked<br/>by the heart</p>
+
+        <div class="card-spacer"></div>
+        <span class="card-badge">Login to Enter</span>
+      </a>
+
+      <!-- CARD 2 — I Love You Papa -->
+      <a href="moon.html" class="portal-card card-moon" aria-label="Enter I Love You Papa — moon portal">
+        <div class="glow-pulse" aria-hidden="true"></div>
+
+        <!-- Icon -->
+        <div class="card-icon-wrap">
+          <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <defs>
+              <linearGradient id="moonGrad" x1="0" y1="0" x2="100%" y2="100%">
+                <stop offset="0%"   stop-color="#fff4a0"/>
+                <stop offset="60%"  stop-color="#ffd700"/>
+                <stop offset="100%" stop-color="#ff9d00"/>
+              </linearGradient>
+              <filter id="moonGlow" x="-30%" y="-30%" width="160%" height="160%">
+                <feGaussianBlur stdDeviation="5" result="blur"/>
+                <feMerge>
+                  <feMergeNode in="blur"/>
+                  <feMergeNode in="SourceGraphic"/>
+                </feMerge>
+              </filter>
+              <!-- Clip to crescent shape: big circle minus smaller offset circle -->
+              <clipPath id="crescentClip">
+                <path d="
+                  M50,10
+                  A40,40 0 1,1 50,90
+                  A40,40 0 1,1 50,10Z
+                  M62,20
+                  A28,28 0 1,0 62,80
+                  A28,28 0 1,0 62,20Z
+                "/>
+              </clipPath>
+            </defs>
+
+            <!-- Full glowing circle clipped to crescent -->
+            <circle cx="50" cy="50" r="40"
+              fill="url(#moonGrad)"
+              filter="url(#moonGlow)"
+              clip-path="url(#crescentClip)"
+            />
+
+            <!-- Stars near moon -->
+            <circle cx="76" cy="24" r="2.5" fill="#fff4a0" opacity="0.9"/>
+            <circle cx="82" cy="38" r="1.5" fill="#ffd700" opacity="0.7"/>
+            <circle cx="72" cy="15" r="1.8" fill="#fff" opacity="0.6"/>
+
+            <!-- Crescent outline for crisp edge -->
+            <path
+              d="M50,10 A40,40 0 1,1 50,90 A40,40 0 1,1 50,10Z M62,20 A28,28 0 1,0 62,80 A28,28 0 1,0 62,20Z"
+              fill="url(#moonGrad)"
+              filter="url(#moonGlow)"
+              clip-rule="evenodd"
+              fill-rule="evenodd"
+            />
+
+            <!-- Shine on moon -->
+            <ellipse cx="38" cy="38" rx="7" ry="5" fill="rgba(255,255,255,0.28)" transform="rotate(-25 38 38)"/>
+          </svg>
+        </div>
+
+        <h2 class="card-title">I Love You Papa</h2>
+        <p class="card-desc">Speak the magic words and<br/>watch the moon bloom</p>
+
+        <div class="card-spacer"></div>
+        <span class="card-badge">Speak to Enter</span>
+      </a>
+
+    </div><!-- /.cards-container -->
+
+    <!-- Footer Decoration -->
+    <footer class="footer-decoration">
+      <span>✦</span> &nbsp;made with love &nbsp;<span>✦</span>
+    </footer>
+
+  </main>
+
+
+  <script>
+    /* ============================================================
+       1. CANVAS STARFIELD — 200 twinkling stars
+    ============================================================ */
+    (function initStarfield() {
+      const canvas = document.getElementById('starfield');
+      const ctx    = canvas.getContext('2d');
+
+      let W, H, stars = [];
+
+      // Create 200 stars with random properties and slow drift velocities
+      function createStars() {
+        stars = [];
+        for (let i = 0; i < 200; i++) {
+          stars.push({
+            x:          Math.random() * W,
+            y:          Math.random() * H,
+            radius:     0.5 + Math.random() * 1.5,           // 0.5–2 px
+            baseAlpha:  0.3 + Math.random() * 0.65,
+            alpha:      0,
+            speed:      0.003 + Math.random() * 0.025,       // twinkle speed
+            phase:      Math.random() * Math.PI * 2,          // random phase offset
+            hue:        Math.random() < 0.15 ? 'gold' : 'white',
+            vx:         (Math.random() - 0.5) * 0.15,        // drift speed x
+            vy:         -0.05 - Math.random() * 0.15          // drift speed y (slowly floating up)
+          });
+        }
+      }
+
+      function resize() {
+        W = canvas.width  = window.innerWidth;
+        H = canvas.height = window.innerHeight;
+        createStars();
+      }
+
+      function drawStar(s, t) {
+        // Twinkle: sine wave based on time + personal phase/speed
+        const glow = 0.5 + 0.5 * Math.sin(t * s.speed * 60 + s.phase);
+        const alpha = s.baseAlpha * (0.4 + 0.6 * glow);
+
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.radius, 0, Math.PI * 2);
+
+        if (s.hue === 'gold') {
+          ctx.fillStyle = `rgba(255, 215, 100, ${alpha})`;
+          // Add tiny glow for gold stars
+          if (glow > 0.7) {
+            ctx.shadowBlur  = 6;
+            ctx.shadowColor = `rgba(255, 215, 0, ${alpha * 0.5})`;
+          }
+        } else {
+          ctx.fillStyle = `rgba(255, 255, 255, ${alpha})`;
+          ctx.shadowBlur = 0;
+        }
+
+        ctx.fill();
+        ctx.shadowBlur = 0;
+      }
+
+      let lastTime = 0;
+      function loop(timestamp) {
+        const t = timestamp / 1000; // seconds
+        ctx.clearRect(0, 0, W, H);
+
+        // Background gradient (echoes CSS gradient, giving depth)
+        const grad = ctx.createLinearGradient(0, 0, W, H);
+        grad.addColorStop(0,   '#03001e');
+        grad.addColorStop(0.5, '#12003a');
+        grad.addColorStop(1,   '#03001e');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, W, H);
+
+        stars.forEach(s => {
+          // Update position (float/move)
+          s.x += s.vx;
+          s.y += s.vy;
+
+          // Wrap around edges
+          if (s.x < 0) s.x = W;
+          if (s.x > W) s.x = 0;
+          if (s.y < 0) s.y = H;
+          if (s.y > H) s.y = 0;
+
+          drawStar(s, t);
+        });
+        requestAnimationFrame(loop);
+      }
+
+      window.addEventListener('resize', resize);
+      resize();
+      requestAnimationFrame(loop);
+    })();
+
+
+    /* ============================================================
+       2. FLOATING STARDUST PARTICLES — 13 particles drifting upward
+    ============================================================ */
+    (function initParticles() {
+      const container = document.getElementById('particles');
+      const COUNT     = 13;
+
+      for (let i = 0; i < COUNT; i++) {
+        const p = document.createElement('div');
+        p.classList.add('particle');
+
+        // Random size 3–8px
+        const size = 3 + Math.random() * 5;
+        p.style.width  = size + 'px';
+        p.style.height = size + 'px';
+
+        // Random horizontal position
+        p.style.left   = (5 + Math.random() * 90) + '%';
+        // Start near bottom
+        p.style.bottom = (-size) + 'px';
+
+        // Random drift left/right
+        const drift = (Math.random() - 0.5) * 160;
+        p.style.setProperty('--drift', drift + 'px');
+
+        // Random duration 10–22s
+        const dur = 10 + Math.random() * 12;
+        p.style.animationDuration = dur + 's';
+
+        // Random delay so they don't all start together
+        p.style.animationDelay = -(Math.random() * dur) + 's';
+
+        container.appendChild(p);
+      }
+    })();
+
+
+    /* ============================================================
+       3. RIPPLE CLICK EFFECT on portal cards
+    ============================================================ */
+    document.querySelectorAll('.portal-card').forEach(card => {
+      card.addEventListener('click', function(e) {
+        // Don't prevent navigation — just add visual flair
+        const rect   = card.getBoundingClientRect();
+        const ripple = document.createElement('span');
+        ripple.classList.add('ripple');
+
+        const diameter = Math.max(card.clientWidth, card.clientHeight);
+        const radius   = diameter / 2;
+
+        ripple.style.width  = ripple.style.height = diameter + 'px';
+        ripple.style.left   = (e.clientX - rect.left - radius) + 'px';
+        ripple.style.top    = (e.clientY - rect.top  - radius) + 'px';
+
+        card.appendChild(ripple);
+
+        // Clean up
+        ripple.addEventListener('animationend', () => ripple.remove());
+      });
+    });
+
+
+    /* ============================================================
+       4. PARALLAX — subtle mouse-based nebula shift
+    ============================================================ */
+    (function initParallax() {
+      const nebula  = document.querySelector('.nebula');
+      const nebula2 = document.querySelector('.nebula-2');
+
+      document.addEventListener('mousemove', (e) => {
+        const cx = window.innerWidth  / 2;
+        const cy = window.innerHeight / 2;
+        const dx = (e.clientX - cx) / cx; // -1 to +1
+        const dy = (e.clientY - cy) / cy;
+
+        // Slow, dreamy shift
+        nebula.style.transform  = `translate(calc(-50% + ${dx * 18}px), calc(-50% + ${dy * 12}px)) scale(1)`;
+        nebula2.style.transform = `translate(${dx * -10}px, ${dy * -8}px) scale(1)`;
+      });
+    })();
+  </script>
+
+</body>
+</html>

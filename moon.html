@@ -1,0 +1,1308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>I Love You Papa 🌙</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =========================================================
+       RESET & ROOT
+    ========================================================= */
+    *, *::before, *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --gold: #ffd700;
+      --gold-soft: #ffe680;
+      --gold-deep: #ff8c00;
+      --sky-dark: #03001e;
+      --sky-mid: #0d0d2b;
+      --sky-purple: #1a0533;
+      --glass-bg: rgba(255, 255, 255, 0.06);
+      --glass-border: rgba(255, 215, 0, 0.2);
+      --text-primary: #f0e6d3;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Outfit', sans-serif;
+      background: linear-gradient(160deg, #03001e 0%, #0d0d2b 50%, #1a0533 100%);
+      min-height: 100vh;
+      overflow-x: hidden;
+      color: var(--text-primary);
+    }
+
+    /* =========================================================
+       STARFIELD CANVAS
+    ========================================================= */
+    #starfield {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* =========================================================
+       BACK LINK
+    ========================================================= */
+    .back-link {
+      position: fixed;
+      top: 20px;
+      left: 20px;
+      z-index: 100;
+      text-decoration: none;
+      color: var(--gold);
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 500;
+      background: rgba(255, 215, 0, 0.08);
+      border: 1px solid rgba(255, 215, 0, 0.25);
+      padding: 8px 18px;
+      border-radius: 999px;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      transition: background 0.3s, border-color 0.3s, transform 0.2s;
+      letter-spacing: 0.03em;
+    }
+    .back-link:hover {
+      background: rgba(255, 215, 0, 0.18);
+      border-color: rgba(255, 215, 0, 0.55);
+      transform: translateX(-3px);
+    }
+
+    /* =========================================================
+       HERO SECTION
+    ========================================================= */
+    #hero {
+      position: relative;
+      width: 100%;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      z-index: 1;
+    }
+
+    /* =========================================================
+       SCENE 1: CRESCENT MOON
+    ========================================================= */
+    .moon-container {
+      position: absolute;
+      top: 80px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 200px;
+      height: 200px;
+      /* Crescent mask: overflow hidden clips the cover */
+      overflow: visible;
+      animation: moonFadeIn 1.5s ease forwards;
+      opacity: 0;
+      transition: transform 2.5s cubic-bezier(0.23, 1, 0.32, 1);
+      will-change: opacity, transform;
+      z-index: 2;
+    }
+
+    .moon-container.growing {
+      transform: translateX(-50%) translateY(0px) scale(1.4);
+    }
+
+    @keyframes moonFadeIn {
+      from { opacity: 0; transform: translateX(-50%) translateY(-10px); }
+      to   { opacity: 1; transform: translateX(-50%) translateY(0px); }
+    }
+
+    .moon-full {
+      position: absolute;
+      top: 0; left: 0;
+      width: 200px;
+      height: 200px;
+      border-radius: 50%;
+      background-color: #ffd700;
+      background-image:
+        radial-gradient(circle at 30% 30%, rgba(255,255,255,0.4) 0%, transparent 40%),
+        radial-gradient(circle at 70% 60%, rgba(184,134,11,0.4) 0%, transparent 30%),
+        radial-gradient(circle at 40% 70%, rgba(184,134,11,0.3) 0%, transparent 20%),
+        radial-gradient(circle at 60% 30%, rgba(184,134,11,0.2) 0%, transparent 25%),
+        radial-gradient(circle at 40% 40%, #fff9c4, #ffd700 45%, #e6a800 80%, #b8860b);
+      box-shadow:
+        inset -15px -15px 30px rgba(0,0,0,0.6),
+        inset 10px 10px 20px rgba(255,255,255,0.5),
+        0 0 40px #ffd700,
+        0 0 100px rgba(255, 215, 0, 0.3);
+      transition: box-shadow 1.5s ease, transform 2.5s cubic-bezier(0.23, 1, 0.32, 1);
+      will-change: box-shadow, transform;
+    }
+
+    .moon-cover {
+      position: absolute;
+      top: -10px;
+      left: -70px;
+      width: 220px;
+      height: 220px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 50% 50%, #03001e, #04012a);
+      z-index: 3;
+      transition: transform 2.5s cubic-bezier(0.23, 1, 0.32, 1);
+      will-change: transform;
+    }
+
+    /* Full moon revealed state */
+    .moon-cover.reveal {
+      transform: translateX(380px);
+    }
+
+    .moon-full.full-glow {
+      box-shadow:
+        inset -15px -15px 30px rgba(0,0,0,0.6),
+        inset 10px 10px 20px rgba(255,255,255,0.5),
+        0 0 60px #ffd700,
+        0 0 120px rgba(255, 215, 0, 0.6),
+        0 0 200px rgba(255, 200, 0, 0.3);
+      animation: moonPulse 2s ease-in-out infinite alternate;
+    }
+
+    @keyframes moonPulse {
+      from {
+        filter: brightness(1);
+      }
+      to {
+        filter: brightness(1.25);
+      }
+    }
+
+    /* Moon fade out (blast) */
+    .moon-container.blast-out {
+      animation: moonBlast 0.4s ease forwards;
+    }
+    @keyframes moonBlast {
+      from { opacity: 1; transform: translateX(-50%) scale(1); }
+      to   { opacity: 0; transform: translateX(-50%) scale(0); }
+    }
+
+    /* =========================================================
+       SCENE 2: VOICE CONSOLE
+    ========================================================= */
+    #voice-console {
+      position: absolute;
+      bottom: 40px;
+      left: 50%;
+      transform: translateX(-50%) translateY(200px);
+      width: 90%;
+      max-width: 500px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 215, 0, 0.22);
+      border-radius: 20px;
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      padding: 30px 28px 28px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+      z-index: 10;
+      opacity: 0;
+      transition: transform 0.8s cubic-bezier(0.23, 1, 0.32, 1), opacity 0.8s ease;
+      will-change: transform, opacity;
+      box-shadow:
+        0 8px 40px rgba(0, 0, 0, 0.5),
+        inset 0 1px 0 rgba(255, 215, 0, 0.1);
+    }
+
+    #voice-console.visible {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    #voice-console.hidden-out {
+      transform: translateX(-50%) translateY(60px);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* Decorative top accent line */
+    #voice-console::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 20%; right: 20%;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+      border-radius: 999px;
+      opacity: 0.6;
+    }
+
+    #status-text {
+      font-family: 'Outfit', sans-serif;
+      font-style: italic;
+      font-size: 0.92rem;
+      color: rgba(255, 215, 0, 0.75);
+      text-align: center;
+      line-height: 1.6;
+      min-height: 2.5em;
+      transition: color 0.4s ease;
+    }
+
+    /* Mic button */
+    #mic-btn {
+      width: 70px;
+      height: 70px;
+      border-radius: 50%;
+      border: none;
+      cursor: pointer;
+      background: linear-gradient(135deg, #7b2ff7, #f107a3, #ff7b00);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      transition: transform 0.2s ease, box-shadow 0.3s ease;
+      box-shadow: 0 4px 25px rgba(123, 47, 247, 0.5);
+      flex-shrink: 0;
+    }
+
+    #mic-btn:hover {
+      transform: scale(1.08);
+      box-shadow: 0 6px 35px rgba(255, 123, 0, 0.6);
+    }
+
+    #mic-btn:active {
+      transform: scale(0.96);
+    }
+
+    #mic-btn svg {
+      width: 30px;
+      height: 30px;
+      fill: white;
+      pointer-events: none;
+    }
+
+    /* Recording pulse ring */
+    #mic-btn.recording::after {
+      content: '';
+      position: absolute;
+      inset: -6px;
+      border-radius: 50%;
+      border: 3px solid rgba(255, 60, 60, 0.8);
+      animation: recordPulse 0.8s ease-in-out infinite;
+    }
+
+    #mic-btn.recording {
+      box-shadow: 0 4px 25px rgba(255, 60, 60, 0.7);
+    }
+
+    @keyframes recordPulse {
+      0%   { transform: scale(1);   opacity: 1; }
+      100% { transform: scale(1.35); opacity: 0; }
+    }
+
+    /* Hint text */
+    .console-hint {
+      font-size: 0.72rem;
+      color: rgba(255, 215, 0, 0.35);
+      letter-spacing: 0.04em;
+      text-align: center;
+    }
+
+    /* =========================================================
+       SCENE 3: I LOVE YOU PAPA TEXT
+    ========================================================= */
+    #love-text-container {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      text-align: center;
+      z-index: 20;
+      pointer-events: none;
+      opacity: 0;
+      will-change: opacity, transform;
+      transition: opacity 0.8s ease;
+    }
+
+    #love-text-container.show {
+      opacity: 1;
+    }
+
+    #love-text {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(36px, 7vw, 72px);
+      font-weight: 700;
+      background: linear-gradient(135deg, #fff5c3, #ffd700, #ffec44, #ff8c00);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      text-shadow: none;
+      filter: drop-shadow(0 0 24px rgba(255, 215, 0, 0.7));
+      line-height: 1.2;
+      animation: loveTextPop 0.6s cubic-bezier(0.23, 1.2, 0.32, 1) forwards;
+      transform: scale(0.7);
+      opacity: 0;
+    }
+
+    @keyframes loveTextPop {
+      from { transform: scale(0.7); opacity: 0; }
+      to   { transform: scale(1);   opacity: 1; }
+    }
+
+    /* Sound wave rings */
+    .ring {
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%) scale(0);
+      border: 2px solid rgba(255, 215, 0, 0.7);
+      border-radius: 50%;
+      width: 120px;
+      height: 120px;
+      animation: ringExpand 2s ease-out forwards;
+      pointer-events: none;
+    }
+    .ring:nth-child(1) { animation-delay: 0s; }
+    .ring:nth-child(2) { animation-delay: 0.4s; }
+    .ring:nth-child(3) { animation-delay: 0.8s; }
+    .ring:nth-child(4) { animation-delay: 1.2s; }
+
+    @keyframes ringExpand {
+      0%   { transform: translate(-50%, -50%) scale(0);   opacity: 0.9; }
+      100% { transform: translate(-50%, -50%) scale(4.5); opacity: 0; }
+    }
+
+    /* =========================================================
+       SCENE 4: PARTICLE CANVAS OVERLAY
+    ========================================================= */
+    #particle-canvas {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      z-index: 50;
+      pointer-events: none;
+      display: none;
+    }
+
+    /* =========================================================
+       SCENE 5: GALLERY SECTION
+    ========================================================= */
+    #gallery-section {
+      position: relative;
+      z-index: 1;
+      padding: 80px 30px 100px;
+      background: linear-gradient(180deg, #1a0533 0%, #0d0d2b 40%, #03001e 100%);
+      opacity: 0;
+      transition: opacity 1s ease;
+      pointer-events: none;
+    }
+
+    #gallery-section.revealed {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    /* Divider shimmer line */
+    #gallery-section::before {
+      content: '';
+      display: block;
+      width: 60%;
+      max-width: 400px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+      margin: 0 auto 60px;
+      opacity: 0.5;
+    }
+
+    .gallery-heading {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.8rem, 4vw, 2.8rem);
+      font-weight: 700;
+      text-align: center;
+      background: linear-gradient(135deg, #fff5c3, #ffd700, #ff8c00);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      filter: drop-shadow(0 0 16px rgba(255, 215, 0, 0.4));
+      margin-bottom: 50px;
+      letter-spacing: 0.01em;
+    }
+
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    @media (max-width: 900px) {
+      .gallery-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 600px) {
+      .gallery-grid { grid-template-columns: 1fr; }
+    }
+
+    /* Gallery card */
+    .gallery-card {
+      position: relative;
+      border-radius: 16px;
+      overflow: hidden;
+      cursor: pointer;
+      opacity: 0;
+      transform: translateY(60px);
+      transition:
+        opacity 0.7s ease,
+        transform 0.7s ease,
+        box-shadow 0.4s ease;
+      will-change: opacity, transform, box-shadow;
+      background: #0a0a1a;
+    }
+
+    .gallery-card.revealed {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .gallery-card:hover {
+      transform: translateY(-6px) scale(1.05);
+      box-shadow: 0 20px 60px rgba(255, 215, 0, 0.4);
+      outline: 1.5px solid rgba(255, 215, 0, 0.5);
+    }
+
+    /* Shimmer sweep */
+    .gallery-card::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        120deg,
+        transparent 20%,
+        rgba(255, 255, 255, 0.13) 50%,
+        transparent 80%
+      );
+      transform: translateX(-100%);
+      transition: transform 0.6s ease;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    .gallery-card:hover::after {
+      transform: translateX(100%);
+    }
+
+    .gallery-card img {
+      display: block;
+      width: 100%;
+      height: 300px;
+      object-fit: cover;
+      transition: transform 0.5s ease;
+    }
+
+    .gallery-card:hover img {
+      transform: scale(1.08);
+    }
+
+    /* Caption */
+    .card-caption {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      padding: 20px 16px 16px;
+      background: linear-gradient(to top, rgba(3, 0, 30, 0.93) 0%, transparent 100%);
+      color: #f0e6d3;
+      font-family: 'Playfair Display', serif;
+      font-size: 1rem;
+      font-style: italic;
+      letter-spacing: 0.02em;
+      transform: translateY(100%);
+      transition: transform 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+      z-index: 4;
+    }
+
+    .gallery-card:hover .card-caption {
+      transform: translateY(0);
+    }
+
+    /* Edit/Upload Button */
+    .card-edit-btn {
+      position: absolute;
+      top: 12px; right: 12px;
+      width: 32px; height: 32px;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, 0.5);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 10;
+      opacity: 0;
+      transition: opacity 0.3s ease, background 0.2s ease, transform 0.2s ease;
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+    }
+    .gallery-card:hover .card-edit-btn {
+      opacity: 1;
+    }
+    .card-edit-btn:hover {
+      background: rgba(255, 215, 0, 0.4);
+      transform: scale(1.1);
+    }
+
+    /* =========================================================
+       AMBIENT FLOATING PARTICLES (decorative)
+    ========================================================= */
+    .ambient-orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(80px);
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.12;
+      animation: orbFloat 12s ease-in-out infinite alternate;
+    }
+    .ambient-orb.orb1 {
+      width: 300px; height: 300px;
+      background: radial-gradient(circle, #7b2ff7, transparent);
+      top: 10%; right: 5%;
+      animation-delay: 0s;
+    }
+    .ambient-orb.orb2 {
+      width: 250px; height: 250px;
+      background: radial-gradient(circle, #f107a3, transparent);
+      bottom: 20%; left: 3%;
+      animation-delay: -4s;
+    }
+    .ambient-orb.orb3 {
+      width: 200px; height: 200px;
+      background: radial-gradient(circle, #ffd700, transparent);
+      top: 50%; left: 40%;
+      animation-delay: -8s;
+      opacity: 0.07;
+    }
+    @keyframes orbFloat {
+      from { transform: translate(0, 0) scale(1); }
+      to   { transform: translate(30px, -40px) scale(1.1); }
+    }
+
+    /* =========================================================
+       UTILITY
+    ========================================================= */
+    .hidden { display: none !important; }
+    .sr-only {
+      position: absolute;
+      width: 1px; height: 1px;
+      overflow: hidden;
+      clip: rect(0,0,0,0);
+    }
+
+    /* =========================================================
+       LIGHTBOX
+    ========================================================= */
+    #lightbox-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(3, 0, 30, 0.92);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    #lightbox-overlay.active {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    #lightbox-img-wrap {
+      position: relative;
+      max-width: 90vw;
+      max-height: 90vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform: scale(0.78);
+      transition: transform 0.38s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    #lightbox-overlay.active #lightbox-img-wrap {
+      transform: scale(1);
+    }
+
+    #lightbox-img {
+      max-width: 90vw;
+      max-height: 88vh;
+      border-radius: 18px;
+      box-shadow:
+        0 0 0 1.5px rgba(255, 215, 0, 0.3),
+        0 30px 80px rgba(0, 0, 0, 0.7),
+        0 0 60px rgba(255, 215, 0, 0.12);
+      object-fit: contain;
+      display: block;
+      background: #0a0a1a;
+    }
+
+    #lightbox-close {
+      position: absolute;
+      top: -18px;
+      right: -18px;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255, 215, 0, 0.45);
+      background: rgba(3, 0, 30, 0.85);
+      color: var(--gold);
+      font-size: 22px;
+      line-height: 1;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.25s, transform 0.25s, border-color 0.25s;
+      backdrop-filter: blur(8px);
+      z-index: 2;
+    }
+
+    #lightbox-close:hover {
+      background: rgba(255, 215, 0, 0.18);
+      border-color: var(--gold);
+      transform: scale(1.12) rotate(90deg);
+    }
+
+    #lightbox-caption {
+      position: absolute;
+      bottom: -42px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: 1rem;
+      color: rgba(255, 215, 0, 0.75);
+      white-space: nowrap;
+      letter-spacing: 0.04em;
+      pointer-events: none;
+    }
+    /* =========================================================
+       FALLING STARS
+    ========================================================= */
+    .falling-star {
+      position: absolute;
+      width: 2px;
+      height: 80px;
+      background: linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,1));
+      border-radius: 50%;
+      filter: drop-shadow(0 0 6px white);
+      animation: fall linear forwards;
+      z-index: 0;
+      opacity: 0;
+    }
+    @keyframes fall {
+      0% { transform: translateY(-100px) translateX(0) rotate(45deg); opacity: 1; }
+      100% { transform: translateY(100vh) translateX(-100vh) rotate(45deg); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===========================
+       STARFIELD CANVAS
+  =========================== -->
+  <canvas id="starfield" aria-hidden="true"></canvas>
+
+  <!-- ===========================
+       AMBIENT ORBS (decorative)
+  =========================== -->
+  <div class="ambient-orb orb1" aria-hidden="true"></div>
+  <div class="ambient-orb orb2" aria-hidden="true"></div>
+  <div class="ambient-orb orb3" aria-hidden="true"></div>
+
+  <!-- ===========================
+       BACK LINK
+  =========================== -->
+  <a href="index.html" class="back-link" aria-label="Back to Home">← Back to Home</a>
+
+  <!-- ===========================
+       HERO SECTION
+  =========================== -->
+  <section id="hero" aria-label="Moon Experience">
+
+    <!-- SCENE 1: Moon -->
+    <div class="moon-container" id="moon-container" aria-hidden="true">
+      <div class="moon-full" id="moon-full"></div>
+      <div class="moon-cover" id="moon-cover"></div>
+    </div>
+
+    <!-- SCENE 3: Love Text + Rings -->
+    <div id="love-text-container" aria-live="polite">
+      <!-- rings injected by JS -->
+      <p id="love-text">I love you papa</p>
+    </div>
+
+    <!-- SCENE 2: Voice Console -->
+    <div id="voice-console" role="region" aria-label="Voice Input Console">
+      <p id="status-text">Press the mic and speak the magic words…</p>
+
+      <!-- Mic button -->
+      <button id="mic-btn" aria-label="Start voice recording" title="Click to speak">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path d="M12 1a4 4 0 0 1 4 4v6a4 4 0 0 1-8 0V5a4 4 0 0 1 4-4zm0 2a2 2 0 0 0-2 2v6a2 2 0 0 0 4 0V5a2 2 0 0 0-2-2z"/>
+          <path d="M19.5 10a1 1 0 0 1 1 1 8.5 8.5 0 0 1-17 0 1 1 0 1 1 2 0 6.5 6.5 0 0 0 13 0 1 1 0 0 1 1-1z"/>
+          <path d="M12 19v3M10 22h4" stroke="white" stroke-width="1.5" stroke-linecap="round" fill="none"/>
+        </svg>
+      </button>
+
+      <p class="console-hint">Whisper the magic words into the cosmos ✨</p>
+    </div>
+
+  </section>
+
+  <!-- ===========================
+       PARTICLE CANVAS (Scene 4)
+  =========================== -->
+  <canvas id="particle-canvas" aria-hidden="true"></canvas>
+
+  <!-- ===========================
+       GALLERY SECTION (Scene 5)
+  =========================== -->
+  <section id="gallery-section" aria-label="Photo Gallery">
+    <h2 class="gallery-heading">Captured Moments 📸</h2>
+    <div class="gallery-grid" id="gallery-grid">
+      <!-- Cards injected by JS -->
+    </div>
+  </section>
+
+  <!-- ===================================================
+       JAVASCRIPT
+  =================================================== -->
+  <script>
+    /* =========================================================
+       0. STARFIELD
+    ========================================================= */
+    (function initStarfield() {
+      const canvas = document.getElementById('starfield');
+      const ctx    = canvas.getContext('2d');
+
+      let stars = [];
+
+      function resize() {
+        canvas.width  = window.innerWidth;
+        canvas.height = window.innerHeight;
+        buildStars();
+      }
+
+      function buildStars() {
+        stars = [];
+        for (let i = 0; i < 200; i++) {
+          stars.push({
+            x:     Math.random() * canvas.width,
+            y:     Math.random() * canvas.height,
+            r:     0.5 + Math.random() * 2,          // 0.5–2.5px
+            baseA: 0.3 + Math.random() * 0.7,        // base opacity
+            phase: Math.random() * Math.PI * 2,      // random twinkle offset
+            speed: 0.3 + Math.random() * 1.2,        // twinkle speed
+            vx:    (Math.random() - 0.5) * 0.12,     // horizontal drift
+            vy:    -0.03 - Math.random() * 0.1       // vertical drift (floating up)
+          });
+        }
+      }
+
+      function drawStars(time) {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        stars.forEach(s => {
+          // Update position (float/move)
+          s.x += s.vx;
+          s.y += s.vy;
+
+          // Wrap edges
+          if (s.x < 0) s.x = canvas.width;
+          if (s.x > canvas.width) s.x = 0;
+          if (s.y < 0) s.y = canvas.height;
+          if (s.y > canvas.height) s.y = 0;
+
+          const alpha = s.baseA * (0.4 + 0.6 * Math.abs(Math.sin(time * s.speed * 0.001 + s.phase)));
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(255, 245, 220, ${alpha})`;
+          ctx.fill();
+        });
+        requestAnimationFrame(drawStars);
+      }
+
+      window.addEventListener('resize', resize);
+      resize();
+      requestAnimationFrame(drawStars);
+    })();
+
+    /* =========================================================
+       SHARED STATE
+    ========================================================= */
+    let scene3Started = false;
+
+    /* =========================================================
+       SCENE 2: SHOW CONSOLE after 2s
+    ========================================================= */
+    const voiceConsole = document.getElementById('voice-console');
+    const statusText   = document.getElementById('status-text');
+    const micBtn       = document.getElementById('mic-btn');
+
+    setTimeout(() => {
+      voiceConsole.classList.add('visible');
+    }, 2000);
+
+    /* =========================================================
+       SPEECH RECOGNITION SETUP
+    ========================================================= */
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+    let recognition  = null;
+    let isListening  = false;
+
+    if (!SpeechRec) {
+      // No speech support — show a friendly message
+      statusText.textContent = 'Voice not supported in this browser 😔';
+      micBtn.disabled = true;
+      micBtn.style.opacity = '0.4';
+    } else {
+      try {
+        recognition = new SpeechRec();
+        recognition.lang       = 'en-US';
+        recognition.continuous = false;
+        recognition.interimResults = false;
+
+        recognition.onstart = () => {
+          isListening = true;
+          micBtn.classList.add('recording');
+          statusText.textContent = 'Listening… speak now 🎙️';
+        };
+
+        recognition.onresult = (e) => {
+          const transcript = e.results[0][0].transcript;
+          handlePhrase(transcript);
+        };
+
+        recognition.onerror = (e) => {
+          isListening = false;
+          micBtn.classList.remove('recording');
+          if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
+            micBtn.disabled = true;
+            micBtn.style.opacity = '0.4';
+            statusText.textContent = 'Mic access denied. Please allow microphone.';
+          } else {
+            statusText.textContent = 'Couldn\'t hear that. Try again…';
+          }
+        };
+
+        recognition.onend = () => {
+          isListening = false;
+          micBtn.classList.remove('recording');
+        };
+
+      } catch (err) {
+        statusText.textContent = 'Voice not available in this browser 😔';
+        micBtn.disabled = true;
+        micBtn.style.opacity = '0.4';
+      }
+    }
+
+    /* Mic button click */
+    micBtn.addEventListener('click', () => {
+      if (!recognition) return;
+      if (isListening) {
+        recognition.stop();
+        return;
+      }
+      try {
+        recognition.start();
+      } catch(e) {
+        statusText.textContent = 'Could not start mic. Please type below…';
+      }
+    });
+
+
+
+    /* =========================================================
+       PHRASE HANDLER
+    ========================================================= */
+    function handlePhrase(raw) {
+      if (scene3Started) return;
+
+      const normalized = raw.trim().toLowerCase()
+                           .replace(/[^a-z\s]/g, '')   // strip punctuation
+                           .replace(/\s+/g, ' ')
+                           .trim();
+
+      if (normalized === 'i love you papa') {
+        startScene3();
+      } else {
+        // Any other phrase – keep console visible
+        const display = raw.length > 40 ? raw.substring(0, 40) + '…' : raw;
+        statusText.textContent = `You said: "${display}". Say the magic words…`;
+        micBtn.classList.remove('recording');
+        isListening = false;
+      }
+    }
+
+    /* =========================================================
+       SCENE 3: I LOVE YOU PAPA SEQUENCE
+    ========================================================= */
+    function startScene3() {
+      scene3Started = true;
+
+      // 1. Hide console
+      voiceConsole.classList.add('hidden-out');
+      voiceConsole.setAttribute('aria-hidden', 'true');
+
+      // 2. Show love text container
+      const container = document.getElementById('love-text-container');
+      container.classList.add('show');
+
+      // 3. Inject rings
+      for (let i = 0; i < 4; i++) {
+        const ring = document.createElement('div');
+        ring.classList.add('ring');
+        container.insertBefore(ring, container.firstChild);
+      }
+
+      // 4. Trigger moon cover slide away → full moon
+      setTimeout(() => {
+        document.getElementById('moon-cover').classList.add('reveal');
+        document.getElementById('moon-full').classList.add('full-glow');
+        document.getElementById('moon-container').classList.add('growing');
+      }, 300);
+
+      // 5. 3.5s after scene 3 → Scene 4 blast
+      setTimeout(() => {
+        startScene4();
+      }, 3500);
+    }
+
+    /* =========================================================
+       SCENE 4: MOON BLAST PARTICLES
+    ========================================================= */
+    function startScene4() {
+      // Get moon center on screen
+      const moonContainer = document.getElementById('moon-container');
+      const rect = moonContainer.getBoundingClientRect();
+      const cx = rect.left + rect.width  / 2;
+      const cy = rect.top  + rect.height / 2;
+
+      // Fade moon out
+      moonContainer.classList.add('blast-out');
+
+      // Also fade love text
+      const loveContainer = document.getElementById('love-text-container');
+      loveContainer.style.transition = 'opacity 0.4s ease';
+      loveContainer.style.opacity    = '0';
+
+      // Activate particle canvas
+      const pCanvas = document.getElementById('particle-canvas');
+      const pCtx    = pCanvas.getContext('2d');
+      pCanvas.width  = window.innerWidth;
+      pCanvas.height = window.innerHeight;
+      pCanvas.style.display = 'block';
+
+      const particles = [];
+      const colors = ['#ffd700','#ffec44','#ff8c00','#fff5c3','#ffe680','#ffa500'];
+
+      // 120 standard particles
+      for (let i = 0; i < 120; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 3 + Math.random() * 13;
+        particles.push({
+          x: cx, y: cy,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          r: 2 + Math.random() * 6,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          gravity: 0.08 + Math.random() * 0.07,
+          alpha: 1,
+          large: false,
+        });
+      }
+
+      // 30 larger fragments
+      for (let i = 0; i < 30; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 1 + Math.random() * 5;
+        particles.push({
+          x: cx, y: cy,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          r: 10 + Math.random() * 10,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          gravity: 0.06 + Math.random() * 0.06,
+          alpha: 1,
+          large: true,
+        });
+      }
+
+      function animateParticles() {
+        pCtx.clearRect(0, 0, pCanvas.width, pCanvas.height);
+
+        let anyAlive = false;
+
+        particles.forEach(p => {
+          if (p.alpha <= 0) return;
+          anyAlive = true;
+
+          // Physics
+          p.vy += p.gravity;
+          p.vx *= 0.985;
+          p.vy *= 0.985;
+          p.x += p.vx;
+          p.y += p.vy;
+          p.alpha -= p.large ? 0.003 : 0.006;
+
+          // Draw
+          pCtx.save();
+          pCtx.globalAlpha = Math.max(0, p.alpha);
+          pCtx.beginPath();
+          pCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          pCtx.fillStyle = p.color;
+          // Add radial glow for large fragments
+          if (p.large) {
+            const grad = pCtx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 1.5);
+            grad.addColorStop(0, p.color);
+            grad.addColorStop(1, 'transparent');
+            pCtx.fillStyle = grad;
+          }
+          pCtx.fill();
+          pCtx.restore();
+        });
+
+        if (anyAlive) {
+          requestAnimationFrame(animateParticles);
+        } else {
+          // All particles gone → Scene 5
+          pCanvas.style.display = 'none';
+          startScene5();
+        }
+      }
+
+      requestAnimationFrame(animateParticles);
+    }
+
+    /* =========================================================
+       SCENE 5: GALLERY REVEAL
+    ========================================================= */
+    function startScene5() {
+      const gallerySection = document.getElementById('gallery-section');
+      gallerySection.classList.add('revealed');
+
+      // Smooth scroll to gallery
+      setTimeout(() => {
+        gallerySection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 300);
+
+      // Intersection observer for staggered card reveal
+      initGalleryObserver();
+    }
+
+    /* =========================================================
+       GALLERY CARDS SETUP
+    ========================================================= */
+    (function buildGallery() {
+      const cards = [
+        { seed: 'papa1', caption: 'Memories ✨' },
+        { seed: 'papa2', caption: 'Pure Love 💛' },
+        { seed: 'papa3', caption: 'Forever Yours 🌙' },
+        { seed: 'papa4', caption: 'Starlight 🌟' },
+        { seed: 'papa5', caption: 'Golden Days 🌅' },
+        { seed: 'papa6', caption: 'Moonbeam 🌕' },
+        { seed: 'papa7', caption: 'Papa\'s World 💫' },
+        { seed: 'papa8', caption: 'Endless Sky 🌌' },
+        { seed: 'papa9', caption: 'Our Story 💖' },
+      ];
+
+      const grid = document.getElementById('gallery-grid');
+
+      // Hidden file input for uploading images
+      const fileInput = document.createElement('input');
+      fileInput.type = 'file';
+      fileInput.accept = 'image/*';
+      fileInput.style.display = 'none';
+      document.body.appendChild(fileInput);
+      let currentEditIndex = -1;
+      let currentEditImg = null;
+
+      fileInput.addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (file && currentEditImg) {
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            const dataUrl = ev.target.result;
+            const imgEl = new Image();
+            imgEl.onload = () => {
+              const canvas = document.createElement('canvas');
+              const MAX_WIDTH = 600;
+              let scaleSize = 1;
+              if (imgEl.width > MAX_WIDTH) {
+                scaleSize = MAX_WIDTH / imgEl.width;
+              }
+              canvas.width = imgEl.width * scaleSize;
+              canvas.height = imgEl.height * scaleSize;
+              const ctx = canvas.getContext('2d');
+              ctx.drawImage(imgEl, 0, 0, canvas.width, canvas.height);
+              
+              // Compress to JPEG and save
+              const compressedData = canvas.toDataURL('image/jpeg', 0.8);
+              try {
+                localStorage.setItem(`gallery_img_${currentEditIndex}`, compressedData);
+                currentEditImg.src = compressedData;
+              } catch(e) {
+                alert('Storage limit reached! Image too large.');
+              }
+            };
+            imgEl.src = dataUrl;
+          };
+          reader.readAsDataURL(file);
+        }
+        // Reset input so the same file can be selected again
+        fileInput.value = '';
+      });
+
+      cards.forEach((card, index) => {
+        const el = document.createElement('div');
+        el.classList.add('gallery-card');
+
+        // Stagger delay by column position (3-column grid, so index % 3)
+        const colDelay = (index % 3) * 0.15;
+        el.style.transitionDelay = `${colDelay}s`;
+
+        const img = document.createElement('img');
+        const savedImg = localStorage.getItem(`gallery_img_${index}`);
+        img.src     = savedImg ? savedImg : `https://picsum.photos/seed/${card.seed}/400/500`;
+        img.alt     = card.caption;
+        img.loading = 'lazy';
+
+        const caption = document.createElement('div');
+        caption.classList.add('card-caption');
+        caption.textContent = card.caption;
+
+        // Edit Button (3 dots)
+        const editBtn = document.createElement('button');
+        editBtn.className = 'card-edit-btn';
+        editBtn.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg>';
+        editBtn.title = 'Upload Image';
+        editBtn.addEventListener('click', (e) => {
+          e.stopPropagation(); // prevent card click
+          currentEditIndex = index;
+          currentEditImg = img;
+          fileInput.click();
+        });
+
+        // Click image to open lightbox
+        img.addEventListener('click', () => openLightbox(img.src, card.caption));
+        img.style.cursor = 'zoom-in';
+
+        el.appendChild(img);
+        el.appendChild(caption);
+        el.appendChild(editBtn);
+        grid.appendChild(el);
+      });
+    })();
+
+    function initGalleryObserver() {
+      const cards = document.querySelectorAll('.gallery-card');
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('revealed');
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.12 });
+
+      cards.forEach(card => observer.observe(card));
+    }
+
+    /* =========================================================
+       RESIZE: keep particle canvas sized
+    ========================================================= */
+    window.addEventListener('resize', () => {
+      const pCanvas = document.getElementById('particle-canvas');
+      if (pCanvas.style.display !== 'none') {
+        pCanvas.width  = window.innerWidth;
+        pCanvas.height = window.innerHeight;
+      }
+    });
+    /* =========================================================
+       FALLING STARS LOGIC
+    ========================================================= */
+    function spawnFallingStar() {
+      const star = document.createElement('div');
+      star.className = 'falling-star';
+      star.style.left = (Math.random() * window.innerWidth * 1.5) + 'px';
+      star.style.top = '-100px';
+      const duration = Math.random() * 1 + 0.5;
+      star.style.animationDuration = duration + 's';
+      document.body.appendChild(star);
+      setTimeout(() => star.remove(), duration * 1000);
+    }
+    
+    setInterval(() => {
+      if(Math.random() > 0.6) spawnFallingStar();
+    }, 2000);
+
+    /* =========================================================
+       LIGHTBOX
+    ========================================================= */
+    (function initLightbox() {
+      const overlay    = document.getElementById('lightbox-overlay');
+      const lightImg   = document.getElementById('lightbox-img');
+      const closeBtn   = document.getElementById('lightbox-close');
+      const captionEl  = document.getElementById('lightbox-caption');
+
+      window.openLightbox = function(src, caption) {
+        lightImg.src = src;
+        captionEl.textContent = caption || '';
+        overlay.classList.add('active');
+        document.body.style.overflow = 'hidden';
+      };
+
+      function closeLightbox() {
+        overlay.classList.remove('active');
+        document.body.style.overflow = '';
+        // Clear src after transition to free memory
+        setTimeout(() => { lightImg.src = ''; }, 400);
+      }
+
+      closeBtn.addEventListener('click', closeLightbox);
+
+      // Close on backdrop click (not on image itself)
+      overlay.addEventListener('click', (e) => {
+        if (e.target === overlay) closeLightbox();
+      });
+
+      // Close on Escape key
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeLightbox();
+      });
+    })();
+  </script>
+
+  <!-- ===========================
+       LIGHTBOX MODAL
+  =========================== -->
+  <div id="lightbox-overlay" role="dialog" aria-modal="true" aria-label="Full screen image viewer">
+    <div id="lightbox-img-wrap">
+      <button id="lightbox-close" aria-label="Close image viewer">&#10005;</button>
+      <img id="lightbox-img" src="" alt="Full size photo" />
+      <p id="lightbox-caption"></p>
+    </div>
+  </div>
+
+</body>
+</html>
